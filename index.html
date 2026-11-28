@@ -462,6 +462,21 @@ main { isolation: isolate; }
 .pcard:not(.perm) .pcard__ikon span { font-size: .66rem; }
 @media (min-width: 1000px) { .plans { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (min-width: 821px) and (max-width: 999px) { .pcard:nth-child(3) { grid-column: 1 / -1; } }
+
+/* ===== parallax: lapisan kedalaman + bola kaca melayang ===== */
+main { overflow-x: clip; }
+.orbs { position: absolute; inset: 0; z-index: -1; pointer-events: none; }
+.orb { position: absolute; width: var(--s); height: var(--s); left: var(--x); top: var(--y); border-radius: 50%; will-change: transform, translate;
+  background: radial-gradient(circle at 30% 24%, rgba(255,255,255,.5), rgba(160,255,225,.16) 30%, rgba(20,184,166,.1) 58%, rgba(20,184,166,0) 72%);
+  border: 1px solid rgba(255,255,255,.2);
+  box-shadow: inset 0 2px 0 rgba(255,255,255,.35), inset 0 -14px 30px rgba(110,231,183,.12), 0 30px 60px -30px rgba(0,0,0,.6);
+  -webkit-backdrop-filter: blur(3px) saturate(1.5); backdrop-filter: blur(3px) saturate(1.5);
+  animation: bob var(--t, 9s) ease-in-out infinite alternate; }
+.orb.warm { background: radial-gradient(circle at 30% 24%, rgba(255,255,255,.5), rgba(255,214,140,.16) 30%, rgba(245,158,11,.1) 58%, rgba(245,158,11,0) 72%); }
+@keyframes bob { to { transform: translate3d(var(--dx, 14px), var(--dy, -18px), 0) rotate(8deg); } }
+[data-depth] { will-change: translate; }
+@media (max-width: 700px) { .orb.hide-m { display: none; } .orb { --s: calc(var(--s0) * .6); } }
+@media (prefers-reduced-motion: reduce) { .orb { animation: none; } }
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Instrument+Sans:wght@400;500;600;700&display=swap">
 </head>
@@ -503,6 +518,15 @@ main { isolation: isolate; }
 </header>
 
 <main>
+  <div class="orbs" aria-hidden="true">
+    <i class="orb" style="--s0:210px;--s:210px;--x:58%;--y:2%;--t:11s;--dx:18px;--dy:-22px" data-depth="-.22"></i>
+    <i class="orb warm hide-m" style="--s0:90px;--s:90px;--x:-1%;--y:12%;--t:8s;--dx:-10px;--dy:16px" data-depth=".3"></i>
+    <i class="orb" style="--s0:150px;--s:150px;--x:86%;--y:24%;--t:10s;--dx:-16px;--dy:-14px" data-depth=".26"></i>
+    <i class="orb hide-m" style="--s0:240px;--s:240px;--x:-6%;--y:41%;--t:12s;--dx:20px;--dy:14px" data-depth="-.18"></i>
+    <i class="orb warm" style="--s0:110px;--s:110px;--x:80%;--y:56%;--t:9s;--dx:-12px;--dy:-18px" data-depth=".34"></i>
+    <i class="orb hide-m" style="--s0:180px;--s:180px;--x:6%;--y:72%;--t:13s;--dx:16px;--dy:-16px" data-depth="-.28"></i>
+    <i class="orb" style="--s0:130px;--s:130px;--x:72%;--y:88%;--t:10s;--dx:-14px;--dy:12px" data-depth=".2"></i>
+  </div>
   <section class="hero" id="top">
     <div class="wrap">
       <div class="reveal">
@@ -917,6 +941,51 @@ main { isolation: isolate; }
     $("introSkip").addEventListener("click", function () { close(false); });
     addEventListener("keydown", function (e) { if (e.key === "Escape") close(false); });
     setTimeout(function () { try { $("introBuy").focus({ preventScroll: true }); } catch (e) {} }, reduce ? 600 : 3400);
+  })();
+
+  /* parallax: tiap elemen bergeser dengan kecepatan sendiri terhadap scroll */
+  (function () {
+    if (reduce) return;
+    var map = [
+      [".hero .reveal > h1", .07], [".hero .lead", .1], [".hero .chips", .13], [".hero__cta", .16], [".ladder", -.07],
+      [".head", .06],
+      [".plans .pcard:nth-child(1)", .05], [".plans .pcard:nth-child(2)", -.035], [".plans .pcard:nth-child(3)", .08], [".plans .pcard.perm", .02],
+      [".stats", .035],
+      [".grid3 .card:nth-child(3n+1)", .045], [".grid3 .card:nth-child(3n+2)", -.03], [".grid3 .card:nth-child(3n)", .075],
+      [".steps li:nth-child(odd)", .035], [".steps li:nth-child(even)", -.03],
+      [".kontak", .03], [".faq details:nth-child(odd)", .02], [".faq details:nth-child(even)", -.02]
+    ];
+    var items = [];
+    function add(el, d) { if (el && !el.dataset.depth) el.dataset.depth = d; }
+    map.forEach(function (m) { document.querySelectorAll(m[0]).forEach(function (el) { add(el, m[1]); }); });
+    document.querySelectorAll("[data-depth]").forEach(function (el) { items.push({ el: el, d: parseFloat(el.dataset.depth), top: 0, h: 0, cur: 0 }); });
+    var vh = innerHeight;
+    function measure() {
+      vh = innerHeight;
+      items.forEach(function (it) {
+        var r = it.el.getBoundingClientRect();
+        it.top = r.top + scrollY - it.cur;   // posisi asli tanpa pergeseran parallax
+        it.h = r.height;
+      });
+    }
+    var cur = scrollY, running = false;
+    function frame() {
+      var target = scrollY; cur += (target - cur) * .12;
+      var mid = cur + vh / 2;
+      items.forEach(function (it) {
+        var c = it.top + it.h / 2;
+        if (c < cur - vh * 1.2 || c > cur + vh * 2.2) return;
+        var y = (c - mid) * it.d;
+        if (Math.abs(y - it.cur) > .05) { it.cur = y; it.el.style.translate = "0 " + y.toFixed(1) + "px"; }
+      });
+      if (Math.abs(target - cur) > .3) requestAnimationFrame(frame); else running = false;
+    }
+    function kick() { if (!running) { running = true; requestAnimationFrame(frame); } }
+    addEventListener("scroll", kick, { passive: true });
+    addEventListener("resize", function () { measure(); kick(); });
+    addEventListener("load", function () { measure(); kick(); });
+    if ("ResizeObserver" in window) new ResizeObserver(function () { measure(); kick(); }).observe(document.querySelector("main"));
+    measure(); kick();
   })();
 
   /* liquid glass: cursor specular + eased parallax of the aura */
