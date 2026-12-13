@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Voxxa Pro Web - Beli Key Akses APK Optimizer</title>
-<meta name="description" content="Voxxa Pro APK Optimizer: Touch Manager, Pembersih RAM, Turbo Optimizer, Resolusi Changer. Key mulai Rp8.000, bayar via QRIS, konfirmasi lewat WhatsApp.">
+<meta name="description" content="Voxxa Pro APK Optimizer: Touch Manager, Pembersih RAM, Turbo Optimizer, Resolusi Changer. Key mulai Rp25.000, bayar via QRIS, konfirmasi lewat WhatsApp.">
 <meta name="robots" content="index, follow">
 <meta name="theme-color" content="#141414">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="id_ID">
 <meta property="og:title" content="Voxxa Pro Web - Beli Key Akses APK Optimizer">
-<meta property="og:description" content="Voxxa Pro APK Optimizer: Touch Manager, Pembersih RAM, Turbo Optimizer, Resolusi Changer. Key mulai Rp8.000, bayar via QRIS, konfirmasi lewat WhatsApp.">
+<meta property="og:description" content="Voxxa Pro APK Optimizer: Touch Manager, Pembersih RAM, Turbo Optimizer, Resolusi Changer. Key mulai Rp25.000, bayar via QRIS, konfirmasi lewat WhatsApp.">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Product","name":"Voxxa Pro - Key Akses APK Optimizer","description":"Key akses untuk APK Optimizer Voxxa Pro.","offers":[
 {"@type":"Offer","name":"Key 10 Hari","price":"8000","priceCurrency":"IDR"},
 {"@type":"Offer","name":"Key 1 Bulan","price":"16000","priceCurrency":"IDR"},
@@ -562,9 +562,8 @@ body { line-height: 1.55; }
       <aside class="ladder reveal" aria-label="Biaya per hari tiap durasi">
         <p class="eyebrow">Biaya per hari</p>
         <ul>
-          <li><span>10 Hari</span><i style="--w:100%"></i><b>Rp800</b></li>
-          <li><span>1 Bulan</span><i style="--w:67%;--d:.1s"></i><b>Rp533</b></li>
-          <li><span>1 Tahun</span><i style="--w:10%;--d:.2s"></i><b>Rp77</b></li>
+          <li><span>1 Bulan</span><i id="barBulan" style="--w:100%"></i><b id="ladBulan">Rp833</b></li>
+          <li><span>1 Tahun</span><i id="barTahun" style="--w:13%;--d:.1s"></i><b id="ladTahun">Rp110</b></li>
         </ul>
         <p class="fine">Dihitung dari harga key dibagi jumlah hari. Key Permanen sekali bayar, tanpa perpanjang.</p>
       </aside>
@@ -580,8 +579,8 @@ body { line-height: 1.55; }
       </header>
       <div class="plans" id="plans"></div>
       <div class="stats reveal">
-        <div><b>4</b><span>Pilihan key</span></div>
-        <div><b id="hargaMulai">Rp8.000</b><span>Harga mulai dari</span></div>
+        <div><b>3</b><span>Pilihan key</span></div>
+        <div><b id="hargaMulai">Rp25.000</b><span>Harga mulai dari</span></div>
         <div><b>Android 11+</b><span>Versi didukung</span></div>
         <div><b>QRIS</b><span>Metode pembayaran</span></div>
       </div>
@@ -745,18 +744,22 @@ body { line-height: 1.55; }
   }
 
   var DISKON_START = Date.UTC(2026, 11, 19, 17, 0, 0); /* 20 Des 2026 00.00 WIB: diskon otomatis aktif */
-  var DISKON_END = Date.UTC(2026, 11, 31, 16, 59, 59); /* 31 Des 2026 23.59 WIB: diskon berakhir */
+  var DISKON_END = Date.UTC(2026, 11, 25, 16, 59, 59); /* 25 Des 2026 23.59 WIB: diskon berakhir */
   var DISKON = (Date.now() >= DISKON_START && Date.now() <= DISKON_END) ? 0.2 : 0; /* diskon 20% untuk semua paket */
   var PLANS = [
-    { id: "d10", name: "10 Hari", days: 10, price: Math.round(10000 * (1 - DISKON)), was: DISKON ? 10000 : 0, num: "10", unit: "HARI" },
-    { id: "d30", name: "1 Bulan", days: 30, price: Math.round(20000 * (1 - DISKON)), was: DISKON ? 20000 : 0, num: "1", unit: "BULAN" },
-    { id: "d365", name: "1 Tahun", days: 365, price: Math.round(35000 * (1 - DISKON)), was: DISKON ? 35000 : 0, num: "1", unit: "TAHUN" },
+    { id: "d30", name: "1 Bulan", days: 30, price: Math.round(25000 * (1 - DISKON)), was: DISKON ? 25000 : 0, num: "1", unit: "BULAN" },
+    { id: "d365", name: "1 Tahun", days: 365, price: Math.round(40000 * (1 - DISKON)), was: DISKON ? 40000 : 0, num: "1", unit: "TAHUN" },
     { id: "perm", name: "Permanen", days: 0, perm: true, price: Math.round(80000 * (1 - DISKON)), was: DISKON ? 80000 : 0, num: "\u221E", unit: "PERMANEN", best: true }
   ];
   var reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
   function $(id) { return document.getElementById(id); }
   function rp(n) { return "Rp" + Math.round(n).toLocaleString("id-ID"); }
-  var hm = document.getElementById("hargaMulai"); if (hm) hm.textContent = rp(10000 * (1 - DISKON));
+  var hm = document.getElementById("hargaMulai"); if (hm) hm.textContent = rp(25000 * (1 - DISKON));
+  var perBulan = 25000 * (1 - DISKON) / 30, perTahun = 40000 * (1 - DISKON) / 365, maxPer = perBulan;
+  var lb = document.getElementById("ladBulan"), lt = document.getElementById("ladTahun");
+  if (lb) { lb.textContent = rp(perBulan); } if (lt) { lt.textContent = rp(perTahun); }
+  var bb = document.getElementById("barBulan"), bt = document.getElementById("barTahun");
+  if (bb) bb.style.setProperty("--w", "100%"); if (bt) bt.style.setProperty("--w", Math.max(4, Math.round(perTahun / maxPer * 100)) + "%");
   function nf(n) { return Math.round(n).toLocaleString("id-ID"); }
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
   var cart = {};
